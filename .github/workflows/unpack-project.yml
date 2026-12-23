@@ -1,0 +1,39 @@
+
+name: Unpack project archive
+
+on:
+  push:
+    paths:
+      - cognac-tasting-project.zip
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          mkdir -p /tmp/project
+          unzip -q cognac-tasting-project.zip -d /tmp/project
+
+          if [ -f /tmp/project/package.json ]; then
+            cp -a /tmp/project/. .
+          else
+            cp -a /tmp/project/*/. .
+          fi
+
+          rm -f cognac-tasting-project.zip
+
+      - name: Commit project files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add cognac tasting project" || echo "Nothing to commit"
+          git push
