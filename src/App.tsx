@@ -97,6 +97,14 @@ export default function App() {
         <button className="outline-button" onClick={() => openRating(row)}>{row.myRating ? 'Изменить' : 'Оценить'} <ChevronRight size={16}/></button>
       </article>)}</div>}
     <footer>Ваши оценки сохраняются отдельно. Общие результаты видны после того, как вы выставили свою оценку.</footer>
+    {photo && (
+  <div className="photo-backdrop" onClick={() => setPhoto(null)}>
+    <button className="photo-close" onClick={() => setPhoto(null)}>
+      <X/>
+    </button>
+    <img src={photo} alt="Фотография коньяка" onClick={e => e.stopPropagation()}/>
+  </div>
+)}
     {selected && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setSelected(null) }}><section className="modal">
       <div className="modal-head"><div><span className="eyebrow">ВАША ДЕГУСТАЦИЯ</span><h2>{selected.name}</h2></div><button className="icon-button" onClick={() => setSelected(null)}><X/></button></div>
       <p className="muted">{[selected.producer, selected.category, selected.origin].filter(Boolean).join(' · ')}</p>
