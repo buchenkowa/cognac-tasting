@@ -73,7 +73,7 @@ export default function App() {
   <div>
     <span className="eyebrow">ЗАКРЫТЫЙ ДЕГУСТАЦИОННЫЙ КЛУБ</span>
     <h1>Добро пожаловать, {payload.taster.name}</h1>
-    <p style={{marginButton: 10}}>Выберите напиток и поставьте свою оценку.</p>
+    <p style={{marginBottom: 10}}>Выберите напиток и поставьте свою оценку.</p>
   </div>
   <div className="collection-tabs">
     <button className={activeType === 'cognac' ? 'active' : ''} onClick={() => setActiveType('cognac')}>Коньяк</button>
