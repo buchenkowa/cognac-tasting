@@ -35,5 +35,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
+          git reset -- .github/workflows/deploy.yml
           git commit -m "Add cognac tasting project" || echo "Nothing to commit"
           git push
