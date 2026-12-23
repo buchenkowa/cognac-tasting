@@ -24,3 +24,39 @@
     height: 36px;
   }
 }
+.photo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow: hidden;
+}
+
+.photo-backdrop img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 48px);
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.photo-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 101;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #8a6a47;
+  border-radius: 50%;
+  background: #211810;
+  color: #f2e9dc;
+  display: grid;
+  place-items: center;
+}
