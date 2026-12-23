@@ -73,7 +73,7 @@ export default function App() {
   <div>
     <span className="eyebrow">ЗАКРЫТЫЙ ДЕГУСТАЦИОННЫЙ КЛУБ</span>
     <h1>Добро пожаловать, {payload.taster.name}</h1>
-    <p>Выберите напиток и поставьте свою оценку.</p>
+    <p style={{marginButton: 10}}>Выберите напиток и поставьте свою оценку.</p>
   </div>
   <div className="collection-tabs">
     <button className={activeType === 'cognac' ? 'active' : ''} onClick={() => setActiveType('cognac')}>Коньяк</button>
@@ -288,7 +288,7 @@ if (editingId) {
     {!isConfigured ? <p className="error">Сначала настройте Supabase в .env.local.</p> : !session ? <form className="login-card" onSubmit={login}><LockKeyhole/><h2>Вход организатора</h2><p className="muted">Используйте учётную запись Supabase Auth, добавленную в таблицу admins.</p><label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)}/></label><label>Пароль<input type="password" required value={password} onChange={e => setPassword(e.target.value)}/></label>{message && <p className="error">{message}</p>}<button className="primary-button full" disabled={busy}>{busy ? 'Входим…' : 'Войти'}</button></form> :
     <div className="admin-grid"><form className="admin-form" onSubmit={add}><h2><Plus size={19}/>{editingId ? 'Редактировать напиток' : 'Добавить напиток'}</h2><label>Тип напитка
   <select
-    style={{marginRight: 10}}
+    style={{marginLeft: 10}}
     value={form.drink_type}
     onChange={e => setForm({
       ...form,
