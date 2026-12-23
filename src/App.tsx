@@ -36,9 +36,11 @@ export default function App() {
   useEffect(() => { void refresh() }, [])
 
   const sorted = useMemo(() => {
-    if (!payload) return []
-    return [...payload.cognacs].sort((a, b) => (b.average ?? -1) - (a.average ?? -1) || a.name.localeCompare(b.name))
-  }, [payload])
+  if (!payload) return []
+  return [...payload.cognacs]
+    .filter(row => row.drink_type === activeType)
+    .sort((a, b) => (b.average ?? -1) - (a.average ?? -1) || a.name.localeCompare(b.name))
+}, [payload, activeType])
 
   const openRating = (row: Row) => {
     setSelected(row)
