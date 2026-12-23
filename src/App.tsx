@@ -19,7 +19,7 @@ export default function App() {
   const [comment, setComment] = useState('')
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
-
+  const [photo, setPhoto] = useState<string | null>(null)
   const refresh = async () => {
     if (!supabase || !token) { setLoading(false); return }
     const { data, error: err } = await supabase.rpc('taster_dashboard', { p_token: token })
@@ -78,7 +78,13 @@ export default function App() {
     {sorted.length === 0 ? <section className="empty"><Wine size={36}/><h3>Пока нет коньяков</h3><p>Организатор добавит напитки, и они появятся здесь.</p></section> :
       <div className="cards">{sorted.map((row, i) => <article className="cognac-card" key={row.id}>
         <div className="rank">{row.count === 3 ? `#${i + 1}` : '—'}</div>
-        <div className="bottle-icon"><Wine size={25}/></div>
+        {row.image_url ? (
+  <button className="photo-thumb" onClick={() => setPhoto(row.image_url)} aria-label="Увеличить фото">
+    <img src={row.image_url} alt={row.name}/>
+  </button>
+) : (
+  <div className="bottle-icon"><Wine size={25}/></div>
+)}
         <div className="cognac-info"><h3>{row.name}</h3><p>{[row.producer, row.category, row.origin].filter(Boolean).join(' · ') || 'Данные о напитке'}</p><div className="progress"><span style={{ width: `${(row.count ?? 0) / 3 * 100}%` }}/></div><small>{row.myRating ? `${row.count ?? 0}/3 оценок · Ваша оценка сохранена` : 'Сначала поставьте свою оценку'}</small></div>
         <div className="score-box">{row.average === null ? <><strong>—</strong><small>ожидает</small></> : <><strong>{row.average.toFixed(2)}</strong><small>из 10</small></>}</div>
         <button className="outline-button" onClick={() => openRating(row)}>{row.myRating ? 'Изменить' : 'Оценить'} <ChevronRight size={16}/></button>
