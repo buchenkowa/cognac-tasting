@@ -269,7 +269,10 @@ if (editingId) {
 </label>
 <small className="muted">JPG, PNG или WebP, до 5 МБ.</small>
 {imageFile && <p className="photo-filename">Выбрано: {imageFile.name}</p>}<button className="primary-button full" disabled={busy}><Plus size={17}/>Добавить в каталог</button></form>
-      <section className="admin-list"><div className="list-title"><h2>Каталог ({rows.length})</h2><button className="icon-button" title="Выйти" onClick={() => void logout()}><LogOut/></button></div>{rows.map(r => <div className="admin-row" key={r.id}><div><strong>{r.name}</strong><small>{[r.producer,r.category].filter(Boolean).join(' · ')}</small></div><button className="delete-button" onClick={() => void remove(r.id)} aria-label="Удалить"><X size={17}/></button></div>)}{rows.length === 0 && <p className="muted">Каталог пока пуст.</p>}</section></div>}
+      <section className="admin-list"><div className="list-title"><h2>Каталог ({rows.length})</h2><button className="icon-button" title="Выйти" onClick={() => void logout()}><LogOut/></button></div>{rows.map(r => <div className="admin-row" key={r.id}><div><strong>{r.name}</strong><small>{[r.producer,r.category].filter(Boolean).join(' · ')}</small></div><div style={{display:'flex', gap:'8px', alignItems:'center'}}>
+  <button type="button" onClick={() => edit(r)}>Редактировать</button>
+  <button className="delete-button" onClick={() => void remove(r.id)} aria-label="Удалить"><X size={17}/></button>
+</div></div>)}{rows.length === 0 && <p className="muted">Каталог пока пуст.</p>}</section></div>}
     {message && session && <p className="notice">{message}</p>}
   </section></main>
 }
