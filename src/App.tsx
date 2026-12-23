@@ -111,6 +111,7 @@ function Admin() {
   const [form, setForm] = useState({ name: '', producer: '', category: '', origin: '', notes: '' })
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [imageFile, setImageFile] = useState<File | null>(null)
 
   const load = async () => {
     if (!supabase) return
@@ -129,16 +130,59 @@ function Admin() {
     if (error) setMessage(error.message); else { setMessage(''); await load() }
   }
   const add = async (e: React.FormEvent) => {
-    e.preventDefault(); if (!supabase) return
-    setBusy(true)
-    const { error } = await supabase.from('cognacs').insert({
-      name: form.name.trim(), producer: form.producer.trim() || null, category: form.category.trim() || null,
-      origin: form.origin.trim() || null, notes: form.notes.trim() || null,
-    })
-    setBusy(false)
-    if (error) setMessage(error.message)
-    else { setForm({ name: '', producer: '', category: '', origin: '', notes: '' }); setMessage('Коньяк добавлен.'); await load() }
+  e.preventDefault()
+  if (!supabase) return
+  setBusy(true)
+
+  let imageUrl: string | null = null
+  let uploadedPath: string | null = null
+
+  if (imageFile) {
+    const safeName = imageFile.name.replace(/[^a-zA-Z0-9._-]/g, '-')
+    uploadedPath = `${crypto.randomUUID()}-${safeName}`
+
+    const { error: uploadError } = await supabase.storage
+      .from('cognac-photos')
+      .upload(uploadedPath, imageFile, {
+        contentType: imageFile.type,
+        upsert: false,
+      })
+
+    if (uploadError) {
+      setBusy(false)
+      setMessage('Не удалось загрузить фото: ' + uploadError.message)
+      return
+    }
+
+    imageUrl = supabase.storage
+      .from('cognac-photos')
+      .getPublicUrl(uploadedPath).data.publicUrl
   }
+
+  const { error } = await supabase.from('cognacs').insert({
+    name: form.name.trim(),
+    producer: form.producer.trim() || null,
+    category: form.category.trim() || null,
+    origin: form.origin.trim() || null,
+    notes: form.notes.trim() || null,
+    image_url: imageUrl,
+  })
+
+  if (error && uploadedPath) {
+    await supabase.storage.from('cognac-photos').remove([uploadedPath])
+  }
+
+  setBusy(false)
+
+  if (error) {
+    setMessage(error.message)
+  } else {
+    setForm({ name: '', producer: '', category: '', origin: '', notes: '' })
+    setImageFile(null)
+    setMessage('Коньяк добавлен.')
+    await load()
+  }
+}
   const remove = async (id: string) => {
     if (!supabase || !confirm('Удалить коньяк вместе со всеми оценками?')) return
     const { error } = await supabase.from('cognacs').delete().eq('id', id)
