@@ -20,6 +20,7 @@ export default function App() {
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
   const [photo, setPhoto] = useState<string | null>(null)
+  const [activeType, setActiveType] = useState<'cognac' | 'whisky' | 'brandy'>('cognac')
   const refresh = async () => {
     if (!supabase || !token) { setLoading(false); return }
     const { data, error: err } = await supabase.rpc('taster_dashboard', { p_token: token })
