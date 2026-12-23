@@ -192,7 +192,25 @@ function Admin() {
 
   return <main className="shell"><Header/><section className="admin-wrap"><div className="section-heading"><div><span className="eyebrow">УПРАВЛЕНИЕ КОЛЛЕКЦИЕЙ</span><h1>Панель организатора</h1></div><a className="back-link" href="#">← К рейтингу</a></div>
     {!isConfigured ? <p className="error">Сначала настройте Supabase в .env.local.</p> : !session ? <form className="login-card" onSubmit={login}><LockKeyhole/><h2>Вход организатора</h2><p className="muted">Используйте учётную запись Supabase Auth, добавленную в таблицу admins.</p><label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)}/></label><label>Пароль<input type="password" required value={password} onChange={e => setPassword(e.target.value)}/></label>{message && <p className="error">{message}</p>}<button className="primary-button full" disabled={busy}>{busy ? 'Входим…' : 'Войти'}</button></form> :
-    <div className="admin-grid"><form className="admin-form" onSubmit={add}><h2><Plus size={19}/> Добавить коньяк</h2><label>Название *<input required value={form.name} onChange={e => setForm({...form, name:e.target.value})} placeholder="Например, Hennessy VSOP"/></label><label>Производитель<input value={form.producer} onChange={e => setForm({...form, producer:e.target.value})} placeholder="Hennessy"/></label><label>Категория<input value={form.category} onChange={e => setForm({...form, category:e.target.value})} placeholder="VSOP, XO…"/></label><label>Страна / регион<input value={form.origin} onChange={e => setForm({...form, origin:e.target.value})} placeholder="Франция, Коньяк"/></label><label>Описание<textarea rows={3} value={form.notes} onChange={e => setForm({...form, notes:e.target.value})}/></label><button className="primary-button full" disabled={busy}><Plus size={17}/>Добавить в каталог</button></form>
+    <div className="admin-grid"><form className="admin-form" onSubmit={add}><h2><Plus size={19}/> Добавить коньяк</h2><label>Название *<input required value={form.name} onChange={e => setForm({...form, name:e.target.value})} placeholder="Например, Hennessy VSOP"/></label><label>Производитель<input value={form.producer} onChange={e => setForm({...form, producer:e.target.value})} placeholder="Hennessy"/></label><label>Категория<input value={form.category} onChange={e => setForm({...form, category:e.target.value})} placeholder="VSOP, XO…"/></label><label>Страна / регион<input value={form.origin} onChange={e => setForm({...form, origin:e.target.value})} placeholder="Франция, Коньяк"/></label><label>Описание<textarea rows={3} value={form.notes} onChange={e => setForm({...form, notes:e.target.value})}/></label><label>Фотография
+  <input
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    onChange={e => {
+      const file = e.target.files?.[0] ?? null
+      if (file && file.size > 5 * 1024 * 1024) {
+        setMessage('Фото должно быть не больше 5 МБ.')
+        e.target.value = ''
+        setImageFile(null)
+        return
+      }
+      setImageFile(file)
+      setMessage('')
+    }}
+  />
+</label>
+<small className="muted">JPG, PNG или WebP, до 5 МБ.</small>
+{imageFile && <p className="photo-filename">Выбрано: {imageFile.name}</p>}<button className="primary-button full" disabled={busy}><Plus size={17}/>Добавить в каталог</button></form>
       <section className="admin-list"><div className="list-title"><h2>Каталог ({rows.length})</h2><button className="icon-button" title="Выйти" onClick={() => void logout()}><LogOut/></button></div>{rows.map(r => <div className="admin-row" key={r.id}><div><strong>{r.name}</strong><small>{[r.producer,r.category].filter(Boolean).join(' · ')}</small></div><button className="delete-button" onClick={() => void remove(r.id)} aria-label="Удалить"><X size={17}/></button></div>)}{rows.length === 0 && <p className="muted">Каталог пока пуст.</p>}</section></div>}
     {message && session && <p className="notice">{message}</p>}
   </section></main>
