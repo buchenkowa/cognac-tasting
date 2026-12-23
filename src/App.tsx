@@ -126,7 +126,7 @@ function Admin() {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [imageFile, setImageFile] = useState<File | null>(null)
-
+  const [editingId, setEditingId] = useState<string | null>(null)
   const load = async () => {
     if (!supabase) return
     const { data: s } = await supabase.auth.getSession()
@@ -173,7 +173,34 @@ function Admin() {
       .getPublicUrl(uploadedPath).data.publicUrl
   }
 
-  const { error } = await supabase.from('cognacs').insert({
+  let error: { message: string } | null = null
+
+if (editingId) {
+  const values: {
+    name: string
+    producer: string | null
+    category: string | null
+    origin: string | null
+    notes: string | null
+    image_url?: string
+  } = {
+    name: form.name.trim(),
+    producer: form.producer.trim() || null,
+    category: form.category.trim() || null,
+    origin: form.origin.trim() || null,
+    notes: form.notes.trim() || null,
+  }
+
+  if (imageUrl) values.image_url = imageUrl
+
+  const result = await supabase
+    .from('cognacs')
+    .update(values)
+    .eq('id', editingId)
+
+  error = result.error
+} else {
+  const result = await supabase.from('cognacs').insert({
     name: form.name.trim(),
     producer: form.producer.trim() || null,
     category: form.category.trim() || null,
@@ -181,6 +208,9 @@ function Admin() {
     notes: form.notes.trim() || null,
     image_url: imageUrl,
   })
+
+  error = result.error
+}
 
   if (error && uploadedPath) {
     await supabase.storage.from('cognac-photos').remove([uploadedPath])
@@ -190,13 +220,27 @@ function Admin() {
 
   if (error) {
     setMessage(error.message)
-  } else {
-    setForm({ name: '', producer: '', category: '', origin: '', notes: '' })
-    setImageFile(null)
-    setMessage('Коньяк добавлен.')
-    await load()
-  }
+} else {
+  setForm({ name: '', producer: '', category: '', origin: '', notes: '' })
+  setImageFile(null)
+  setEditingId(null)
+  setMessage(editingId ? 'Изменения сохранены.' : 'Коньяк добавлен.')
+  await load()
 }
+}
+    const edit = (row: Cognac) => {
+  setEditingId(row.id)
+  setForm({
+    name: row.name,
+    producer: row.producer ?? '',
+    category: row.category ?? '',
+    origin: row.origin ?? '',
+    notes: row.notes ?? '',
+  })
+  setImageFile(null)
+  setMessage('Редактирование: ' + row.name)
+}
+  
   const remove = async (id: string) => {
     if (!supabase || !confirm('Удалить коньяк вместе со всеми оценками?')) return
     const { error } = await supabase.from('cognacs').delete().eq('id', id)
