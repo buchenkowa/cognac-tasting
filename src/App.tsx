@@ -79,7 +79,7 @@ export default function App() {
       <div className="cards">{sorted.map((row, i) => <article className="cognac-card" key={row.id}>
         <div className="rank">{row.count === 3 ? `#${i + 1}` : '—'}</div>
         <div className="bottle-icon"><Wine size={25}/></div>
-        <div className="cognac-info"><h3>{row.name}</h3><p>{[row.producer, row.category, row.origin].filter(Boolean).join(' · ') || 'Данные о напитке'}</p><div className="progress"><span style={{ width: `${row.count / 3 * 100}%` }}/></div><small>{row.myRating ? `${row.count}/3 оценок · Ваша оценка сохранена` : 'Сначала поставьте свою оценку'}</small></div>
+        <div className="cognac-info"><h3>{row.name}</h3><p>{[row.producer, row.category, row.origin].filter(Boolean).join(' · ') || 'Данные о напитке'}</p><div className="progress"><span style={{ width: `${(row.count ?? 0) / 3 * 100}%` }}/></div><small>{row.myRating ? `${row.count ?? 0}/3 оценок · Ваша оценка сохранена` : 'Сначала поставьте свою оценку'}</small></div>
         <div className="score-box">{row.average === null ? <><strong>—</strong><small>ожидает</small></> : <><strong>{row.average.toFixed(2)}</strong><small>из 10</small></>}</div>
         <button className="outline-button" onClick={() => openRating(row)}>{row.myRating ? 'Изменить' : 'Оценить'} <ChevronRight size={16}/></button>
       </article>)}</div>}
