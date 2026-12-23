@@ -271,7 +271,22 @@ if (editingId) {
 {imageFile && <p className="photo-filename">Выбрано: {imageFile.name}</p>}<button className="primary-button full" disabled={busy}>
   <Plus size={17}/>
   {busy ? 'Сохраняем…' : editingId ? 'Сохранить изменения' : 'Добавить в каталог'}
-</button></form>
+</button>
+{editingId && (
+  <button
+    type="button"
+    className="outline-button full"
+    onClick={() => {
+      setEditingId(null)
+      setForm({ name: '', producer: '', category: '', origin: '', notes: '' })
+      setImageFile(null)
+      setMessage('')
+    }}
+  >
+    Отмена
+  </button>
+)}
+</form>
       <section className="admin-list"><div className="list-title"><h2>Каталог ({rows.length})</h2><button className="icon-button" title="Выйти" onClick={() => void logout()}><LogOut/></button></div>{rows.map(r => <div className="admin-row" key={r.id}><div><strong>{r.name}</strong><small>{[r.producer,r.category].filter(Boolean).join(' · ')}</small></div><div style={{display:'flex', gap:'8px', alignItems:'center'}}>
   <button
   type="button"
