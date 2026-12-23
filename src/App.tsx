@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Wine, LockKeyhole, Plus, LogOut, Save, X, ChevronRight } from 'lucide-react'
 import { isConfigured, supabase } from './lib/supabase'
 
-type Cognac = { id: string; name: string; producer: string | null; category: string | null; origin: string | null; notes: string | null; created_at: string }
+type Cognac = { id: string; name: string; producer: string | null; category: string | null; origin: string | null; notes: string | null; image_url: string | null; created_at: string }
 type Rating = { cognac_id: string; taster_id: number; taster_name: string; score: number; comment: string | null; updated_at: string }
 type Row = Cognac & { ratings: Rating[]; average: number | null; count: number | null; myRating: Rating | null }
 type Payload = { taster: { id: number; name: string }; cognacs: Row[] }
