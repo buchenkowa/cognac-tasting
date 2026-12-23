@@ -99,9 +99,9 @@ export default function App() {
   </main>
 }
 
-function Header() { return <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><BottleWine size={20}/></span><span>THE TASTING ROOM<small>COGNAC CLUB</small></span></a><a className="admin-link" href="#/admin">Организатор <LockKeyhole size={14}/></a></header> }
+function Header() { return <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Wine size={20}/></span><span>THE TASTING ROOM<small>COGNAC CLUB</small></span></a><a className="admin-link" href="#/admin">Организатор <LockKeyhole size={14}/></a></header> }
 
-function SetupScreen() { return <main className="shell"><Header/><section className="empty"><BottleWine size={38}/><h1>Нужно подключить базу данных</h1><p>Скопируйте <code>.env.example</code> в <code>.env.local</code> и добавьте URL и anon key вашего проекта Supabase. Инструкция — в README.</p></section></main> }
+function SetupScreen() { return <main className="shell"><Header/><section className="empty"><Wine size={38}/><h1>Нужно подключить базу данных</h1><p>Скопируйте <code>.env.example</code> в <code>.env.local</code> и добавьте URL и anon key вашего проекта Supabase. Инструкция — в README.</p></section></main> }
 
 function Admin() {
   const [session, setSession] = useState(false)
