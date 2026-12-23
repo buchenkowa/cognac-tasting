@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Wine, LockKeyhole, Plus, LogOut, Save, X, ChevronRight } from 'lucide-react'
 import { isConfigured, supabase } from './lib/supabase'
 
-type Cognac = { id: string; name: string; producer: string | null; category: string | null; origin: string | null; notes: string | null; image_url: string | null; created_at: string }
+type Cognac = { id: string; name: string; drink_type: 'cognac' | 'whisky' | 'brandy'; producer: string | null; category: string | null; origin: string | null; notes: string | null; image_url: string | null; created_at: string }
 type Rating = { cognac_id: string; taster_id: number; taster_name: string; score: number; comment: string | null; updated_at: string }
 type Row = Cognac & { ratings: Rating[]; average: number | null; count: number | null; myRating: Rating | null }
 type Payload = { taster: { id: number; name: string }; cognacs: Row[] }
@@ -122,7 +122,14 @@ function Admin() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [rows, setRows] = useState<Cognac[]>([])
-  const [form, setForm] = useState({ name: '', producer: '', category: '', origin: '', notes: '' })
+  const [form, setForm] = useState({
+  name: '',
+  drink_type: 'cognac' as 'cognac' | 'whisky' | 'brandy',
+  producer: '',
+  category: '',
+  origin: '',
+  notes: ''
+})
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [imageFile, setImageFile] = useState<File | null>(null)
@@ -178,6 +185,7 @@ function Admin() {
 if (editingId) {
   const values: {
     name: string
+   drink_type: 'cognac' | 'whisky' | 'brandy'
     producer: string | null
     category: string | null
     origin: string | null
@@ -185,6 +193,7 @@ if (editingId) {
     image_url?: string
   } = {
     name: form.name.trim(),
+    drink_type: form.drink_type,
     producer: form.producer.trim() || null,
     category: form.category.trim() || null,
     origin: form.origin.trim() || null,
@@ -202,6 +211,7 @@ if (editingId) {
 } else {
   const result = await supabase.from('cognacs').insert({
     name: form.name.trim(),
+    drink_type: form.drink_type,
     producer: form.producer.trim() || null,
     category: form.category.trim() || null,
     origin: form.origin.trim() || null,
@@ -221,7 +231,7 @@ if (editingId) {
   if (error) {
     setMessage(error.message)
 } else {
-  setForm({ name: '', producer: '', category: '', origin: '', notes: '' })
+  setForm({ name: '', drink_type: 'cognac', producer: '', category: '', origin: '', notes: '' })
   setImageFile(null)
   setEditingId(null)
   setMessage(editingId ? 'Изменения сохранены.' : 'Коньяк добавлен.')
@@ -232,6 +242,7 @@ if (editingId) {
   setEditingId(row.id)
   setForm({
     name: row.name,
+    drink_type: row.drink_type,
     producer: row.producer ?? '',
     category: row.category ?? '',
     origin: row.origin ?? '',
@@ -250,7 +261,19 @@ if (editingId) {
 
   return <main className="shell"><Header/><section className="admin-wrap"><div className="section-heading"><div><span className="eyebrow">УПРАВЛЕНИЕ КОЛЛЕКЦИЕЙ</span><h1>Панель организатора</h1></div><a className="back-link" href="#">← К рейтингу</a></div>
     {!isConfigured ? <p className="error">Сначала настройте Supabase в .env.local.</p> : !session ? <form className="login-card" onSubmit={login}><LockKeyhole/><h2>Вход организатора</h2><p className="muted">Используйте учётную запись Supabase Auth, добавленную в таблицу admins.</p><label>Email<input type="email" required value={email} onChange={e => setEmail(e.target.value)}/></label><label>Пароль<input type="password" required value={password} onChange={e => setPassword(e.target.value)}/></label>{message && <p className="error">{message}</p>}<button className="primary-button full" disabled={busy}>{busy ? 'Входим…' : 'Войти'}</button></form> :
-    <div className="admin-grid"><form className="admin-form" onSubmit={add}><h2><Plus size={19}/>{editingId ? 'Редактировать коньяк' : 'Добавить коньяк'}</h2><label>Название *<input required value={form.name} onChange={e => setForm({...form, name:e.target.value})} placeholder="Например, Hennessy VSOP"/></label><label>Производитель<input value={form.producer} onChange={e => setForm({...form, producer:e.target.value})} placeholder="Hennessy"/></label><label>Категория<input value={form.category} onChange={e => setForm({...form, category:e.target.value})} placeholder="VSOP, XO…"/></label><label>Страна / регион<input value={form.origin} onChange={e => setForm({...form, origin:e.target.value})} placeholder="Франция, Коньяк"/></label><label>Описание<textarea rows={3} value={form.notes} onChange={e => setForm({...form, notes:e.target.value})}/></label><label>Фотография
+    <div className="admin-grid"><form className="admin-form" onSubmit={add}><h2><Plus size={19}/>{editingId ? 'Редактировать коньяк' : 'Добавить коньяк'}</h2><label>Тип напитка
+  <select
+    value={form.drink_type}
+    onChange={e => setForm({
+      ...form,
+      drink_type: e.target.value as 'cognac' | 'whisky' | 'brandy'
+    })}
+  >
+    <option value="cognac">Коньяк</option>
+    <option value="whisky">Виски</option>
+    <option value="brandy">Бренди</option>
+  </select>
+</label><label>Название *<input required value={form.name} onChange={e => setForm({...form, name:e.target.value})} placeholder="Например, Hennessy VSOP"/></label><label>Производитель<input value={form.producer} onChange={e => setForm({...form, producer:e.target.value})} placeholder="Hennessy"/></label><label>Категория<input value={form.category} onChange={e => setForm({...form, category:e.target.value})} placeholder="VSOP, XO…"/></label><label>Страна / регион<input value={form.origin} onChange={e => setForm({...form, origin:e.target.value})} placeholder="Франция, Коньяк"/></label><label>Описание<textarea rows={3} value={form.notes} onChange={e => setForm({...form, notes:e.target.value})}/></label><label>Фотография
   <input
     type="file"
     accept="image/jpeg,image/png,image/webp"
@@ -278,7 +301,7 @@ if (editingId) {
     className="outline-button full"
     onClick={() => {
       setEditingId(null)
-      setForm({ name: '', producer: '', category: '', origin: '', notes: '' })
+      setForm({ name: '', drink_type: 'cognac', producer: '', category: '', origin: '', notes: '' })
       setImageFile(null)
       setMessage('')
     }}
