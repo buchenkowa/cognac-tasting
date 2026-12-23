@@ -68,21 +68,39 @@ export default function App() {
 
   return <main className="shell">
     <Header />
-    <section className="welcome">
-      <div><span className="eyebrow">ЗАКРЫТЫЙ ДЕГУСТАЦИОННЫЙ КЛУБ</span><h1>Добро пожаловать, {payload.taster.name}</h1><p>Выберите коньяк и поставьте свою оценку.</p></div>
-      <div className="collection-tabs">
-  <button className={activeType === 'cognac' ? 'active' : ''} onClick={() => setActiveType('cognac')}>Коньяк</button>
-  <button className={activeType === 'whisky' ? 'active' : ''} onClick={() => setActiveType('whisky')}>Виски</button>
-  <button className={activeType === 'brandy' ? 'active' : ''} onClick={() => setActiveType('brandy')}>Бренди</button>
+     
+<section className="welcome">
+  <div>
+    <span className="eyebrow">ЗАКРЫТЫЙ ДЕГУСТАЦИОННЫЙ КЛУБ</span>
+    <h1>Добро пожаловать, {payload.taster.name}</h1>
+    <p>Выберите напиток и поставьте свою оценку.</p>
+  </div>
+  <div className="collection-tabs">
+    <button className={activeType === 'cognac' ? 'active' : ''} onClick={() => setActiveType('cognac')}>Коньяк</button>
+    <button className={activeType === 'whisky' ? 'active' : ''} onClick={() => setActiveType('whisky')}>Виски</button>
+    <button className={activeType === 'brandy' ? 'active' : ''} onClick={() => setActiveType('brandy')}>Бренди</button>
+  </div>
+</section>
+<section className="stats">
+  <div className="stat"><span>В каталоге</span><strong>{sorted.length}</strong><small>напитков</small></div>
+  <div className="stat"><span>Ваши оценки</span><strong>{sorted.filter(x => x.myRating).length}</strong><small>из {sorted.length}</small></div>
+  <div className="stat"><span>Завершено</span><strong>{sorted.filter(x => x.count === 3).length}</strong><small>общих рейтингов</small></div>
+</section>
+<div className="section-heading">
+  <div>
+    <span className="eyebrow">КОЛЛЕКЦИЯ</span>
+    <h2>{activeType === 'cognac' ? 'Рейтинг коньяков' : activeType === 'whisky' ? 'Рейтинг виски' : 'Рейтинг бренди'}</h2>
+  </div>
+  <span className="muted small">Сортировка по средней оценке</span>
 </div>
-    </section>
-    <section className="stats">
-      <div className="stat"><span>В каталоге</span><strong>{payload.cognacs.length}</strong><small>напитков</small></div>
-      <div className="stat"><span>Ваши оценки</span><strong>{payload.cognacs.filter(x => x.myRating).length}</strong><small>из {payload.cognacs.length}</small></div>
-      <div className="stat"><span>Завершено</span><strong>{payload.cognacs.filter(x => x.count === 3).length}</strong><small>общих рейтингов</small></div>
-    </section>
-    <div className="section-heading"><div><span className="eyebrow">КОЛЛЕКЦИЯ</span><h2>Рейтинг коньяков</h2></div><span className="muted small">Сортировка по средней оценке</span></div>
-    {sorted.length === 0 ? <section className="empty"><Wine size={36}/><h3>Пока нет коньяков</h3><p>Организатор добавит напитки, и они появятся здесь.</p></section> :
+{sorted.length === 0 ? (
+  <section className="empty">
+    <Wine size={36}/>
+    <h3>Пока нет напитков</h3>
+    <p>Организатор добавит напитки, и они появятся здесь.</p>
+  </section>
+) :
+
       <div className="cards">{sorted.map((row, i) => <article className="cognac-card" key={row.id}>
         <div className="rank">{row.count === 3 ? `#${i + 1}` : '—'}</div>
         {row.image_url ? (
