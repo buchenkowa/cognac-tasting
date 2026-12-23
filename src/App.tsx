@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BottleWine, LockKeyhole, Plus, LogOut, Save, X, ChevronRight } from 'lucide-react'
+import { Wine, LockKeyhole, Plus, LogOut, Save, X, ChevronRight } from 'lucide-react'
 import { isConfigured, supabase } from './lib/supabase'
 
 type Cognac = { id: string; name: string; producer: string | null; category: string | null; origin: string | null; notes: string | null; created_at: string }
@@ -75,10 +75,10 @@ export default function App() {
       <div className="stat"><span>Завершено</span><strong>{payload.cognacs.filter(x => x.count === 3).length}</strong><small>общих рейтингов</small></div>
     </section>
     <div className="section-heading"><div><span className="eyebrow">КОЛЛЕКЦИЯ</span><h2>Рейтинг коньяков</h2></div><span className="muted small">Сортировка по средней оценке</span></div>
-    {sorted.length === 0 ? <section className="empty"><BottleWine size={36}/><h3>Пока нет коньяков</h3><p>Организатор добавит напитки, и они появятся здесь.</p></section> :
+    {sorted.length === 0 ? <section className="empty"><Wine size={36}/><h3>Пока нет коньяков</h3><p>Организатор добавит напитки, и они появятся здесь.</p></section> :
       <div className="cards">{sorted.map((row, i) => <article className="cognac-card" key={row.id}>
         <div className="rank">{row.count === 3 ? `#${i + 1}` : '—'}</div>
-        <div className="bottle-icon"><BottleWine size={25}/></div>
+        <div className="bottle-icon"><Wine size={25}/></div>
         <div className="cognac-info"><h3>{row.name}</h3><p>{[row.producer, row.category, row.origin].filter(Boolean).join(' · ') || 'Данные о напитке'}</p><div className="progress"><span style={{ width: `${row.count / 3 * 100}%` }}/></div><small>{row.myRating ? `${row.count}/3 оценок · Ваша оценка сохранена` : 'Сначала поставьте свою оценку'}</small></div>
         <div className="score-box">{row.average === null ? <><strong>—</strong><small>ожидает</small></> : <><strong>{row.average.toFixed(2)}</strong><small>из 10</small></>}</div>
         <button className="outline-button" onClick={() => openRating(row)}>{row.myRating ? 'Изменить' : 'Оценить'} <ChevronRight size={16}/></button>
