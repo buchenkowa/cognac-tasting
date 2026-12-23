@@ -70,7 +70,11 @@ export default function App() {
     <Header />
     <section className="welcome">
       <div><span className="eyebrow">ЗАКРЫТЫЙ ДЕГУСТАЦИОННЫЙ КЛУБ</span><h1>Добро пожаловать, {payload.taster.name}</h1><p>Выберите коньяк и поставьте свою оценку.</p></div>
-      <div className="member"><span className="member-dot"/>{payload.taster.name}</div>
+      <div className="collection-tabs">
+  <button className={activeType === 'cognac' ? 'active' : ''} onClick={() => setActiveType('cognac')}>Коньяк</button>
+  <button className={activeType === 'whisky' ? 'active' : ''} onClick={() => setActiveType('whisky')}>Виски</button>
+  <button className={activeType === 'brandy' ? 'active' : ''} onClick={() => setActiveType('brandy')}>Бренди</button>
+</div>
     </section>
     <section className="stats">
       <div className="stat"><span>В каталоге</span><strong>{payload.cognacs.length}</strong><small>напитков</small></div>
