@@ -60,3 +60,24 @@
   display: grid;
   place-items: center;
 }
+.collection-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.collection-tabs button {
+  background: #241c15;
+  border: 1px solid #55422e;
+  border-radius: 30px;
+  padding: 10px 18px;
+  color: #b9a58e;
+  font-size: 12px;
+}
+
+.collection-tabs button.active {
+  background: #bd8e52;
+  border-color: #bd8e52;
+  color: #21170f;
+  font-weight: 700;
+}
